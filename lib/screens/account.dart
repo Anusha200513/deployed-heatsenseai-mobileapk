@@ -4,8 +4,8 @@ import 'main_dashboard_screen.dart';
 import 'advisory_screen.dart';
 import 'safety_screen.dart';
 import 'setting.dart';
-import 'editprofile.dart';
-import 'signup_page.dart';
+import 'complete_profile_screen.dart';
+import 'display_screen_1.dart';
 import '../widgets/common_widgets.dart';
 
 class AccountScreen extends StatefulWidget {
@@ -157,7 +157,9 @@ class _AccountScreenState extends State<AccountScreen> {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => const EditProfileScreen()),
+                            MaterialPageRoute(
+                              builder: (context) => const CompleteProfileScreen(isEditMode: true),
+                            ),
                           );
                         },
                       ),
@@ -231,7 +233,9 @@ class _AccountScreenState extends State<AccountScreen> {
                     // Optional: add auth sign-out logic here
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const SignUpPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const DisplayScreen1(initialIndex: 0), // Sign In form
+                      ),
                       (route) => false,
                     );
                   },
@@ -243,7 +247,9 @@ class _AccountScreenState extends State<AccountScreen> {
                     // Optional: add backend/account deletion logic here
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const SignUpPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const DisplayScreen1(initialIndex: 0), // Sign In form
+                      ),
                       (route) => false,
                     );
                   },

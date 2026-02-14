@@ -1,21 +1,101 @@
 name: heatwavemobileapp
 description: HeatSense AI - Chennai's Shield Against Extreme Heat
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+3
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: ^3.8.0
 
 dependencies:
   flutter:
     sdk: flutter
+  
+  flutter_localizations:
+    sdk: flutter
+  
+  # UI
   google_fonts: ^6.1.0
   cupertino_icons: ^1.0.6
+  
+  # Animations & Effects
+  flutter_animate: ^4.5.0
+  shimmer: ^3.0.0
+  
+  # Charts & Graphs
+  fl_chart: ^0.69.0
+  
+  # Carousel/Slider
+  carousel_slider: ^5.0.0
+  
+  # Maps
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  
+  # Supabase Backend
+  supabase_flutter: ^2.3.0
+  
+  # HTTP & Networking
+  http: ^1.2.0
+  
+  # Local Storage & Caching
+  shared_preferences: ^2.2.2
+  
+  # Environment Variables
+  flutter_dotenv: ^5.1.0
+  
+  # Date/Time Formatting (pinned by flutter_localizations)
+  intl: ^0.20.2
+  
+  # URL Launcher (for Google Maps directions)
+  url_launcher: ^6.2.4
+  
+  # Video Player
+  video_player: ^2.8.2
+  chewie: ^1.7.5
+  
+  # Location Services
+  geolocator: ^11.0.0
+  geocoding: ^3.0.0
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # JSON Serialization
+  json_annotation: ^4.10.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  build_runner: ^2.4.8
+  json_serializable: ^6.7.1
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
+  
+  # Assets
+  assets:
+    - .env
+    - assets/images/logo.png
+    # Quick tips slider images
+    - assets/images/7.jpg
+    - assets/images/8.jpg
+    - assets/images/9.jpg
+    - assets/images/10.jpg
+    # Team member photos
+    - assets/images/1_anusha.jpg
+    - assets/images/2_hemal.jpeg
+    - assets/images/3_om.jpg
+    - assets/images/4_gagan.jpg
+    - assets/images/5_Farhan.jpg
+    - assets/images/6_Ahmad.jpg
+    # Videos
+    # NOTE: keep filename simple to avoid platform source errors
+    - assets/videos/heatstroke_safety_guide.mp4
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/logo.png"
+  min_sdk_android: 21

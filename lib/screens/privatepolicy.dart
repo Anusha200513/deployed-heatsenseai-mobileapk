@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'advisory_screen.dart';
-import 'main_dashboard_screen.dart';
-import 'safety_screen.dart';
-import 'setting.dart';
+import '../config/constants.dart';
+import '../utils/utils.dart';
+import '../localization/app_localizations.dart';
 
 class PrivatePolicyScreen extends StatefulWidget {
   const PrivatePolicyScreen({super.key});
@@ -24,7 +23,7 @@ class _PrivatePolicyScreenState extends State<PrivatePolicyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.primaryBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -34,34 +33,36 @@ class _PrivatePolicyScreenState extends State<PrivatePolicyScreen> {
               children: [
                 const SizedBox(height: 20),
 
-                // Header
+                // Header with back button
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.security,
-                      color: _accent,
-                      size: 28,
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                        color: context.primaryText,
+                      ),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 4),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Privacy Policy',
-                          style: GoogleFonts.poppins(
+                          AppLocalizations.of(context).text('privacy.title'),
+                          style: GoogleFonts.manrope(
                             fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: _primary,
+                            fontWeight: FontWeight.w800,
+                            color: context.primaryText,
                             height: 1.1,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Last updated: January 2024',
-                          style: GoogleFonts.poppins(
+                          AppLocalizations.of(context).text('privacy.last_updated'),
+                          style: GoogleFonts.manrope(
                             fontSize: 12,
-                            color: _secondary,
+                            color: context.secondaryText,
                           ),
                         ),
                       ],
@@ -74,155 +75,136 @@ class _PrivatePolicyScreenState extends State<PrivatePolicyScreen> {
                 // Intro card
                 _PolicyCard(
                   child: Text(
-                    "At HeatSense AI, we are committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application.",
+                    AppLocalizations.of(context).text('privacy.intro'),
                     style: GoogleFonts.poppins(
                       fontSize: 13,
-                      color: _primary.withValues(alpha: 0.85),
+                      // Use theme-aware secondary text so it stays readable on dark cards
+                      color: context.secondaryText,
                       height: 1.5,
                     ),
                   ),
                 ),
 
                 _SectionCard(
-                  title: 'Information We Collect',
-                  bullets: const [
+                  title: AppLocalizations.of(context).text('privacy.section_1_title'),
+                  bullets: [
                     (
-                      label: 'Personal Information:',
-                      text:
-                          ' Name, email address, phone number, age, gender, city, occupation, and health conditions.',
+                      label: AppLocalizations.of(context).text('privacy.section_1_personal'),
+                      text: AppLocalizations.of(context).text('privacy.section_1_personal_text'),
                     ),
                     (
-                      label: 'Location Data:',
-                      text:
-                          ' GPS coordinates and city information when you enable location access.',
+                      label: AppLocalizations.of(context).text('privacy.section_1_location'),
+                      text: AppLocalizations.of(context).text('privacy.section_1_location_text'),
                     ),
                     (
-                      label: 'Usage Data:',
-                      text:
-                          ' How you interact with the app, including features used and settings preferences.',
+                      label: AppLocalizations.of(context).text('privacy.section_1_usage'),
+                      text: AppLocalizations.of(context).text('privacy.section_1_usage_text'),
                     ),
                     (
-                      label: 'Device Information:',
-                      text:
-                          ' Device type, operating system, and browser information for app optimization.',
+                      label: AppLocalizations.of(context).text('privacy.section_1_device'),
+                      text: AppLocalizations.of(context).text('privacy.section_1_device_text'),
                     ),
                   ],
                 ),
 
                 _SectionCard(
-                  title: 'How We Use Your Information',
-                  bullets: const [
+                  title: AppLocalizations.of(context).text('privacy.section_2_title'),
+                  bullets: [
                     (
                       label: null,
-                      text:
-                          'To provide personalized heat risk assessments based on your profile and location.',
+                      text: AppLocalizations.of(context).text('privacy.section_2_1'),
                     ),
                     (
                       label: null,
-                      text:
-                          'To send you health advisories and heatwave alerts tailored to your needs.',
+                      text: AppLocalizations.of(context).text('privacy.section_2_2'),
                     ),
                     (
                       label: null,
-                      text: 'To improve our AI models and prediction accuracy.',
+                      text: AppLocalizations.of(context).text('privacy.section_2_3'),
                     ),
                     (
                       label: null,
-                      text:
-                          'To communicate with you about app updates, important notices, and support requests.',
+                      text: AppLocalizations.of(context).text('privacy.section_2_4'),
                     ),
                     (
                       label: null,
-                      text: 'To ensure app security and prevent fraud or abuse.',
+                      text: AppLocalizations.of(context).text('privacy.section_2_5'),
                     ),
                   ],
                 ),
 
                 _SectionCard(
-                  title: 'Data Security',
-                  bullets: const [
+                  title: AppLocalizations.of(context).text('privacy.section_3_title'),
+                  bullets: [
                     (
                       label: null,
-                      text:
-                          'We use industry-standard encryption to protect your data during transmission and storage.',
+                      text: AppLocalizations.of(context).text('privacy.section_3_1'),
                     ),
                     (
                       label: null,
-                      text:
-                          'Your personal information is stored securely and access is restricted to authorized personnel only.',
+                      text: AppLocalizations.of(context).text('privacy.section_3_2'),
                     ),
                     (
                       label: null,
-                      text:
-                          'We regularly update our security measures to protect against unauthorized access, disclosure, or destruction of data.',
+                      text: AppLocalizations.of(context).text('privacy.section_3_3'),
                     ),
                     (
                       label: null,
-                      text:
-                          'While we strive to protect your data, no method of transmission over the internet is 100% secure.',
+                      text: AppLocalizations.of(context).text('privacy.section_3_4'),
                     ),
                   ],
                 ),
 
                 _SectionCard(
-                  title: 'Data Sharing',
-                  bullets: const [
+                  title: AppLocalizations.of(context).text('privacy.section_4_title'),
+                  bullets: [
                     (
                       label: null,
-                      text:
-                          'We do not sell, trade, or rent your personal information to third parties.',
+                      text: AppLocalizations.of(context).text('privacy.section_4_1'),
                     ),
                     (
                       label: null,
-                      text:
-                          'We may share anonymized, aggregated data for research purposes to improve heatwave prediction models.',
+                      text: AppLocalizations.of(context).text('privacy.section_4_2'),
                     ),
                     (
                       label: null,
-                      text:
-                          'We may disclose information if required by law or to protect our rights and the safety of users.',
+                      text: AppLocalizations.of(context).text('privacy.section_4_3'),
                     ),
                   ],
                 ),
 
                 _SectionCard(
-                  title: 'Your Rights',
-                  bullets: const [
+                  title: AppLocalizations.of(context).text('privacy.section_5_title'),
+                  bullets: [
                     (
-                      label: 'Access:',
-                      text:
-                          ' You can view and update your profile information at any time in Settings.',
+                      label: AppLocalizations.of(context).text('privacy.section_5_access'),
+                      text: AppLocalizations.of(context).text('privacy.section_5_access_text'),
                     ),
                     (
-                      label: 'Deletion:',
-                      text:
-                          ' You can delete your account and all associated data through Settings > Account > Delete Account.',
+                      label: AppLocalizations.of(context).text('privacy.section_5_deletion'),
+                      text: AppLocalizations.of(context).text('privacy.section_5_deletion_text'),
                     ),
                     (
-                      label: 'Location:',
-                      text:
-                          ' You can disable location access or manually select your city at any time.',
+                      label: AppLocalizations.of(context).text('privacy.section_5_location'),
+                      text: AppLocalizations.of(context).text('privacy.section_5_location_text'),
                     ),
                     (
-                      label: 'Notifications:',
-                      text:
-                          ' You can customize which notifications you receive in Settings.',
+                      label: AppLocalizations.of(context).text('privacy.section_5_notifications'),
+                      text: AppLocalizations.of(context).text('privacy.section_5_notifications_text'),
                     ),
                   ],
                 ),
 
                 _SectionCard(
-                  title: "Children's Privacy",
-                  bullets: const [
+                  title: AppLocalizations.of(context).text('privacy.section_6_title'),
+                  bullets: [
                     (
                       label: null,
-                      text:
-                          'HeatSense AI is not intended for children under 13 years of age.',
+                      text: AppLocalizations.of(context).text('privacy.section_6_1'),
                     ),
                     (
                       label: null,
-                      text:
-                          'We do not knowingly collect personal information from children under 13.',
+                      text: AppLocalizations.of(context).text('privacy.section_6_2'),
                     ),
                   ],
                 ),
@@ -231,72 +213,6 @@ class _PrivatePolicyScreenState extends State<PrivatePolicyScreen> {
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: (index) {
-            if (index == 0) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const MainDashboardScreen()),
-              );
-            } else if (index == 1) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const AdvisoryScreen()),
-              );
-            } else if (index == 2) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SafetyScreen()),
-              );
-            } else if (index == 3) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingScreen()),
-              );
-            }
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          selectedItemColor: _accent,
-          unselectedItemColor: _secondary,
-          selectedLabelStyle: GoogleFonts.poppins(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.lightbulb_outline),
-              label: 'Advisory',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shield_outlined),
-              label: 'Safety',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
         ),
       ),
     );
@@ -315,7 +231,7 @@ class _PolicyCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBackground,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -356,7 +272,7 @@ class _SectionCard extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: _primary,
+              color: context.primaryText,
             ),
           ),
           const SizedBox(height: 14),
@@ -382,7 +298,7 @@ class _SectionCard extends StatelessWidget {
                             b.text,
                             style: GoogleFonts.poppins(
                               fontSize: 12.5,
-                              color: _secondary,
+                              color: context.secondaryText,
                               height: 1.5,
                             ),
                           )
@@ -390,7 +306,7 @@ class _SectionCard extends StatelessWidget {
                             text: TextSpan(
                               style: GoogleFonts.poppins(
                                 fontSize: 12.5,
-                                color: _secondary,
+                                color: context.secondaryText,
                                 height: 1.5,
                               ),
                               children: [
@@ -399,7 +315,7 @@ class _SectionCard extends StatelessWidget {
                                   style: GoogleFonts.poppins(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
-                                    color: _primary,
+                                    color: context.primaryText,
                                     height: 1.5,
                                   ),
                                 ),

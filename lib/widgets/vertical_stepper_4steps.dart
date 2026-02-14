@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class StepData4 {
@@ -60,7 +61,7 @@ class VerticalStepper4Steps extends StatelessWidget {
                     child: Center(
                       child: Text(
                         '${step.number}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.manrope(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -75,7 +76,7 @@ class VerticalStepper4Steps extends StatelessWidget {
                       children: [
                         Text(
                           step.title,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.manrope(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: const Color(0xFF2C2C2C),
@@ -84,7 +85,7 @@ class VerticalStepper4Steps extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           step.description,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.manrope(
                             fontSize: 14,
                             color: Colors.grey[600],
                             height: 1.5,
@@ -94,7 +95,10 @@ class VerticalStepper4Steps extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
+              )
+                  .animate()
+                  .fadeIn(duration: 500.ms, delay: (index * 150).ms)
+                  .slideY(begin: 0.2, end: 0, duration: 500.ms, delay: (index * 150).ms),
             );
           }).toList(),
         ),

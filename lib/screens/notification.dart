@@ -4,7 +4,7 @@ import 'main_dashboard_screen.dart';
 import 'advisory_screen.dart';
 import 'safety_screen.dart';
 import 'setting.dart';
-import 'signup_page.dart';
+import 'display_screen_1.dart';
 import '../widgets/common_widgets.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -172,7 +172,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     // Optional: add auth sign-out logic here
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const SignUpPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const DisplayScreen1(initialIndex: 0), // Sign In form
+                      ),
                       (route) => false,
                     );
                   },
@@ -184,7 +186,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     // Optional: add backend/account deletion logic here
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const SignUpPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const DisplayScreen1(initialIndex: 0), // Sign In form
+                      ),
                       (route) => false,
                     );
                   },

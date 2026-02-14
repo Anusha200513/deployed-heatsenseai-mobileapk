@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../utils/utils.dart';
 
 class SignOutButton extends StatelessWidget {
   final VoidCallback onTap;
@@ -18,11 +19,11 @@ class SignOutButton extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 20),
         padding: const EdgeInsets.symmetric(vertical: 20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBackground,
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: context.isDarkMode ? 0.3 : 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -31,9 +32,9 @@ class SignOutButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.logout,
-              color: Color(0xFFFF5F26),
+              color: context.accentOrange,
               size: 24,
             ),
             const SizedBox(width: 12),
@@ -42,7 +43,7 @@ class SignOutButton extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFFFF5F26),
+                color: context.accentOrange,
               ),
             ),
           ],
@@ -69,11 +70,11 @@ class LogoutButton extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 20),
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBackground,
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: context.isDarkMode ? 0.3 : 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -82,9 +83,9 @@ class LogoutButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.logout,
-              color: Color(0xFFFF5F26),
+              color: context.accentOrange,
               size: 24,
             ),
             const SizedBox(width: 12),
@@ -93,7 +94,7 @@ class LogoutButton extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFFFF5F26),
+                color: context.accentOrange,
               ),
             ),
           ],
@@ -123,7 +124,7 @@ class DeleteAccountButton extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFFFF5F26),
+              color: context.accentOrange,
             ),
           ),
         ),

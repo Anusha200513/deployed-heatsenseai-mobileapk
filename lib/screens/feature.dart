@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../config/constants.dart';
+import '../utils/utils.dart';
 
 class FeatureScreen extends StatelessWidget {
   const FeatureScreen({super.key});
@@ -10,34 +13,48 @@ class FeatureScreen extends StatelessWidget {
     final padding = screenWidth * 0.06;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F4),
+      backgroundColor: context.primaryBackground,
+      appBar: AppBar(
+        backgroundColor: context.primaryBackground,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: context.primaryText),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Features',
+          style: GoogleFonts.manrope(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: context.primaryText,
+            height: 1.15,
+            letterSpacing: -0.3,
+          ),
+        ),
+        centerTitle: false,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: padding, vertical: 28),
             child: Column(
               children: [
+                const SizedBox(height: 8),
                 Text(
-                  'How We Protect Your\nCommunity',
+                  "Built specifically for Chennai's neighborhoods, our community-first approach ensures every family gets the protection they need.",
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 34,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF2C2C2C),
-                    height: 1.15,
+                  style: GoogleFonts.manrope(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w500,
+                    color: context.primaryText,
+                    height: 1.7,
+                    letterSpacing: 0.3,
                   ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  "Built specifically for Chennai's\nneighborhoods, our community-first\napproach ensures every family gets the\nprotection they need.",
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    color: Colors.grey[700],
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 34),
+                )
+                    .animate()
+                    .fadeIn(duration: 600.ms, delay: 100.ms)
+                    .slideY(begin: -0.2, end: 0, duration: 600.ms, delay: 100.ms),
+                const SizedBox(height: 32),
 
                 _FeatureTile(
                   icons: const [
@@ -50,7 +67,10 @@ class FeatureScreen extends StatelessWidget {
                   title: 'Housing-Aware Risk Score',
                   description:
                       'Our AI calculates heat risk based on\nyour specific roof type (Metal Sheets\nvs. Concrete), not just the weather\noutside.',
-                ),
+                )
+                    .animate()
+                    .fadeIn(duration: 600.ms, delay: 300.ms)
+                    .slideY(begin: 0.2, end: 0, duration: 600.ms, delay: 300.ms),
                 const SizedBox(height: 22),
 
                 _FeatureTile(
@@ -61,7 +81,10 @@ class FeatureScreen extends StatelessWidget {
                   title: 'Protecting the Vulnerable',
                   description:
                       'Specialized advisories for children,\npregnant women, and the elderly to\nprevent heatstroke and dehydration.',
-                ),
+                )
+                    .animate()
+                    .fadeIn(duration: 600.ms, delay: 450.ms)
+                    .slideY(begin: 0.2, end: 0, duration: 600.ms, delay: 450.ms),
                 const SizedBox(height: 22),
 
                 _FeatureTile(
@@ -74,7 +97,10 @@ class FeatureScreen extends StatelessWidget {
                   title: 'Hyper-Local Canal\nMonitoring',
                   description:
                       'Precision tracking for heat pockets in\ndense settlements like Triplicane and\nKotturpuram.',
-                ),
+                )
+                    .animate()
+                    .fadeIn(duration: 600.ms, delay: 600.ms)
+                    .slideY(begin: 0.2, end: 0, duration: 600.ms, delay: 600.ms),
               ],
             ),
           ),
@@ -101,11 +127,11 @@ class _FeatureTile extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 26),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBackground,
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: context.isDarkMode ? 0.3 : 0.05),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -123,24 +149,35 @@ class _FeatureTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF2C2C2C),
-              height: 1.2,
+          ShaderMask(
+            shaderCallback: (bounds) => LinearGradient(
+              colors: [
+                Constants.accentOrange,
+                const Color(0xFFE63946),
+              ],
+            ).createShader(bounds),
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.manrope(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                height: 1.2,
+                letterSpacing: 0.4,
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 16),
+            Text(
             description,
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.manrope(
               fontSize: 16,
-              color: Colors.grey[700],
-              height: 1.6,
+              fontWeight: FontWeight.w500,
+              color: context.primaryText,
+              height: 1.7,
+              letterSpacing: 0.2,
             ),
           ),
         ],

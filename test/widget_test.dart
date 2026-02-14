@@ -1,29 +1,23 @@
-// This is a basic Flutter widget test.
+// HeatSense AI - Widget Tests
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Basic widget tests for the HeatSense AI application.
+// These tests verify core UI functionality and app initialization.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heatsenseai/main.dart';
+import 'package:heatwavemobileapp/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('HeatSense AI app smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    // Note: This test may need mocking of Supabase and other services
+    // for full functionality testing.
+    await tester.pumpWidget(const HeatSenseApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    // Allow the widget tree to settle
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Verify that the app launches without errors
+    // The MaterialApp should be present
+    expect(find.byType(HeatSenseApp), findsOneWidget);
   });
 }

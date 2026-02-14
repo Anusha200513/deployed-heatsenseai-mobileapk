@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'display_screen_1.dart';
-import 'about_screen.dart';
-import 'login_screen.dart';
-import 'feature.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../config/constants.dart';
+import '../utils/utils.dart';
+import '../localization/app_localizations.dart';
 
 class ContactScreen extends StatefulWidget {
   const ContactScreen({super.key});
@@ -28,20 +31,118 @@ class _ContactScreenState extends State<ContactScreen> {
     super.dispose();
   }
 
-  void _handleSendMessage() {
+  Future<void> _handleSendMessage() async {
     if (_formKey.currentState!.validate()) {
-      // Handle message sending
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Message sent successfully!'),
-          backgroundColor: Color(0xFFFF5F26),
-        ),
+      final String recipientEmail = 'anushagupta758@gmail.com';
+      final String name = _nameController.text.trim();
+      final String userEmail = _emailController.text.trim();
+      final String subject = _subjectController.text.trim();
+      final String message = _messageController.text.trim();
+
+      // Create email body with user details
+      final String emailBody = 'From: $name\nEmail: $userEmail\n\n$message';
+
+      // Create mailto URI with proper encoding
+      final String subjectText = subject.isNotEmpty ? subject : 'Contact from HeatSense AI';
+      final Uri emailUri = Uri(
+        scheme: 'mailto',
+        path: recipientEmail,
+        query: 'subject=${Uri.encodeComponent(subjectText)}&body=${Uri.encodeComponent(emailBody)}',
       );
-      // Clear form
-      _nameController.clear();
-      _emailController.clear();
-      _subjectController.clear();
-      _messageController.clear();
+
+      try {
+        // Try to launch email app
+        final bool launched = await launchUrl(
+          emailUri,
+          mode: LaunchMode.externalApplication,
+        );
+        
+        if (launched) {
+          // Clear form after opening email
+          if (mounted) {
+            _nameController.clear();
+            _emailController.clear();
+            _subjectController.clear();
+            _messageController.clear();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Opening email app...'),
+                backgroundColor: Color(0xFFFF5F26),
+                duration: Duration(seconds: 2),
+              ),
+            );
+          }
+        } else {
+          // Fallback: Copy email and message to clipboard
+          final String fullMessage = 'To: $recipientEmail\nSubject: $subjectText\n\n$emailBody';
+          await Clipboard.setData(ClipboardData(text: fullMessage));
+          
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).text('contact.email_not_available', params: {'email': recipientEmail})),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 5),
+                action: SnackBarAction(
+                  label: AppLocalizations.of(context).text('contact.copy_email'),
+                  textColor: Colors.white,
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: recipientEmail));
+                  },
+                ),
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        // Fallback: Copy email and message to clipboard
+        final String fullMessage = 'To: $recipientEmail\nSubject: $subjectText\n\n$emailBody';
+        await Clipboard.setData(ClipboardData(text: fullMessage));
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).text('contact.could_not_open', params: {'email': recipientEmail})),
+              backgroundColor: Colors.orange,
+              duration: const Duration(seconds: 5),
+              action: SnackBarAction(
+                label: 'Copy Email',
+                textColor: Colors.white,
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: recipientEmail));
+                },
+              ),
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _launchPhoneDialer(String phoneNumber) async {
+    final Uri phoneUri = Uri(scheme: 'tel', path: phoneNumber);
+    try {
+      if (await canLaunchUrl(phoneUri)) {
+        await launchUrl(phoneUri);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Could not open phone dialer.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -51,117 +152,48 @@ class _ContactScreenState extends State<ContactScreen> {
     final padding = screenWidth * 0.05;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F4),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Header
+      backgroundColor: context.primaryBackground,
+      appBar: AppBar(
+        backgroundColor: context.primaryBackground,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: context.primaryText),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          AppLocalizations.of(context).text('contact.title'),
+          style: GoogleFonts.manrope(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: context.primaryText,
+            letterSpacing: -0.3,
+          ),
+        ),
+        centerTitle: false,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              // Title Section
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: padding, vertical: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF5F26),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.wb_sunny,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'HeatSense AI',
-                        style: GoogleFonts.inter(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF2C2C2C),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const LoginScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'Log In',
-                          style: GoogleFonts.inter(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF2C2C2C),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF5F26),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const DisplayScreen1(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            'Sign Up',
-                            style: GoogleFonts.inter(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // Title Section
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: padding, vertical: 32),
+              padding: EdgeInsets.symmetric(horizontal: padding, vertical: 24),
               child: Column(
                 children: [
                   Text(
-                    'Contact Us',
-                    style: GoogleFonts.inter(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF2C2C2C),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    "Have questions or feedback? We'd love to hear from you.",
-                    style: GoogleFonts.inter(
+                    AppLocalizations.of(context).text('contact.subtitle'),
+                    style: GoogleFonts.manrope(
                       fontSize: 16,
-                      color: const Color(0xFF2C2C2C),
-                      height: 1.5,
+                      fontWeight: FontWeight.w500,
+                      color: context.secondaryText,
+                      height: 1.6,
+                      letterSpacing: 0.2,
                     ),
                     textAlign: TextAlign.center,
-                  ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: 100.ms)
+                      .slideY(begin: -0.2, end: 0, duration: 600.ms, delay: 100.ms),
                 ],
               ),
             ),
@@ -173,50 +205,102 @@ class _ContactScreenState extends State<ContactScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Get in Touch',
-                    style: GoogleFonts.inter(
+                    AppLocalizations.of(context).text('contact.get_in_touch'),
+                    style: GoogleFonts.manrope(
                       fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF2C2C2C),
+                      fontWeight: FontWeight.w800,
+                      color: context.primaryText,
+                      letterSpacing: 0.3,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withOpacity(0.08),
+                          offset: const Offset(0, 1),
+                          blurRadius: 2,
+                        ),
+                      ],
                     ),
-                  ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: 300.ms)
+                      .slideX(begin: -0.2, end: 0, duration: 600.ms, delay: 300.ms),
                   const SizedBox(height: 24),
                   _buildContactItem(
                     icon: Icons.email_outlined,
                     iconColor: const Color(0xFFFF5F26),
                     backgroundColor: Colors.pink.shade50,
-                    label: 'EMAIL',
+                    label: AppLocalizations.of(context).text('contact.email_label'),
                     value: 'support@heatsense.ai',
                     valueColor: const Color(0xFFE63946),
-                  ),
+                    onTap: () async {
+                      await Clipboard.setData(
+                        const ClipboardData(text: 'support@heatsense.ai'),
+                      );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(AppLocalizations.of(context).text('contact.email_copied')),
+                            backgroundColor: const Color(0xFFFF5F26),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      }
+                    },
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: 400.ms)
+                      .slideX(begin: -0.2, end: 0, duration: 600.ms, delay: 400.ms),
                   const SizedBox(height: 20),
                   _buildContactItem(
                     icon: Icons.phone_outlined,
                     iconColor: const Color(0xFFFF5F26),
                     backgroundColor: Colors.orange.shade50,
-                    label: 'PHONE',
-                    value: '+91 1800 123 4567',
+                    label: AppLocalizations.of(context).text('contact.phone_label'),
+                    value: '+91 8850177707',
                     valueColor: const Color(0xFF2C2C2C),
-                  ),
+                    onTap: () async {
+                      final Uri phoneUri = Uri(scheme: 'tel', path: '+918850177707');
+                      if (await canLaunchUrl(phoneUri)) {
+                        await launchUrl(phoneUri);
+                      } else {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Could not open phone app'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: 500.ms)
+                      .slideX(begin: -0.2, end: 0, duration: 600.ms, delay: 500.ms),
                   const SizedBox(height: 20),
                   _buildContactItem(
                     icon: Icons.location_on_outlined,
                     iconColor: const Color(0xFFE63946),
                     backgroundColor: Colors.pink.shade50,
-                    label: 'LOCATION',
-                    value: 'Chennai, India',
+                    label: AppLocalizations.of(context).text('contact.location_label'),
+                    value: 'Mumbai, India',
                     valueColor: const Color(0xFF2C2C2C),
-                  ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: 600.ms)
+                      .slideX(begin: -0.2, end: 0, duration: 600.ms, delay: 600.ms),
                   const SizedBox(height: 20),
                   _buildContactItem(
                     icon: Icons.access_time_outlined,
                     iconColor: const Color(0xFFFF5F26),
                     backgroundColor: Colors.orange.shade100,
-                    label: 'SUPPORT HOURS',
+                    label: AppLocalizations.of(context).text('contact.support_hours_label'),
                     value: 'Mon-Fri: 9AM-6PM IST\nSat: 10AM-4PM IST',
                     valueColor: const Color(0xFF2C2C2C),
                     isMultiline: true,
-                  ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: 700.ms)
+                      .slideX(begin: -0.2, end: 0, duration: 600.ms, delay: 700.ms),
                 ],
               ),
             ),
@@ -228,22 +312,33 @@ class _ContactScreenState extends State<ContactScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Send us a Message',
-                    style: GoogleFonts.inter(
+                    AppLocalizations.of(context).text('contact.send_message_title'),
+                    style: GoogleFonts.manrope(
                       fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF2C2C2C),
+                      fontWeight: FontWeight.w800,
+                      color: context.primaryText,
+                      letterSpacing: 0.3,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withOpacity(0.08),
+                          offset: const Offset(0, 1),
+                          blurRadius: 2,
+                        ),
+                      ],
                     ),
-                  ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms, delay: 400.ms)
+                      .slideX(begin: -0.2, end: 0, duration: 600.ms, delay: 400.ms),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.cardBackground,
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
+                          color: Colors.black.withValues(alpha: context.isDarkMode ? 0.3 : 0.05),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -256,23 +351,23 @@ class _ContactScreenState extends State<ContactScreen> {
                         children: [
                           // Name Field
                           Text(
-                            'Name',
-                            style: GoogleFonts.inter(
+                            AppLocalizations.of(context).text('contact.name'),
+                            style: GoogleFonts.manrope(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF2C2C2C),
+                              color: context.primaryText,
                             ),
                           ),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _nameController,
                             decoration: InputDecoration(
-                              hintText: 'Your name',
-                              hintStyle: GoogleFonts.inter(
-                                color: Colors.grey[400],
+                              hintText: AppLocalizations.of(context).text('contact.name_hint'),
+                              hintStyle: GoogleFonts.manrope(
+                                color: context.secondaryText,
                               ),
                               filled: true,
-                              fillColor: Colors.grey[100],
+                              fillColor: context.isDarkMode ? context.surfaceColor : Colors.grey[100],
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide.none,
@@ -289,12 +384,12 @@ class _ContactScreenState extends State<ContactScreen> {
                                 ),
                               ),
                             ),
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF2C2C2C),
+                            style: GoogleFonts.manrope(
+                              color: Constants.primaryText,
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please enter your name';
+                                return AppLocalizations.of(context).text('contact.name_required');
                               }
                               return null;
                             },
@@ -302,11 +397,11 @@ class _ContactScreenState extends State<ContactScreen> {
                           const SizedBox(height: 16),
                           // Email Field
                           Text(
-                            'Email',
-                            style: GoogleFonts.inter(
+                            AppLocalizations.of(context).text('contact.email'),
+                            style: GoogleFonts.manrope(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF2C2C2C),
+                              color: context.primaryText,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -314,12 +409,12 @@ class _ContactScreenState extends State<ContactScreen> {
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
-                              hintText: 'your.email@example.com',
-                              hintStyle: GoogleFonts.inter(
-                                color: Colors.grey[400],
+                              hintText: AppLocalizations.of(context).text('contact.email_hint'),
+                              hintStyle: GoogleFonts.manrope(
+                                color: context.secondaryText,
                               ),
                               filled: true,
-                              fillColor: Colors.grey[100],
+                              fillColor: context.isDarkMode ? context.surfaceColor : Colors.grey[100],
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide.none,
@@ -336,15 +431,15 @@ class _ContactScreenState extends State<ContactScreen> {
                                 ),
                               ),
                             ),
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF2C2C2C),
+                            style: GoogleFonts.manrope(
+                              color: context.primaryText,
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please enter your email';
+                                return AppLocalizations.of(context).text('contact.email_required');
                               }
                               if (!value.contains('@')) {
-                                return 'Please enter a valid email';
+                                return AppLocalizations.of(context).text('contact.email_invalid');
                               }
                               return null;
                             },
@@ -352,23 +447,23 @@ class _ContactScreenState extends State<ContactScreen> {
                           const SizedBox(height: 16),
                           // Subject Field
                           Text(
-                            'Subject',
-                            style: GoogleFonts.inter(
+                            AppLocalizations.of(context).text('contact.subject'),
+                            style: GoogleFonts.manrope(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF2C2C2C),
+                              color: context.primaryText,
                             ),
                           ),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _subjectController,
                             decoration: InputDecoration(
-                              hintText: "What's this about?",
-                              hintStyle: GoogleFonts.inter(
-                                color: Colors.grey[400],
+                              hintText: AppLocalizations.of(context).text('contact.subject_hint'),
+                              hintStyle: GoogleFonts.manrope(
+                                color: context.secondaryText,
                               ),
                               filled: true,
-                              fillColor: Colors.grey[100],
+                              fillColor: context.isDarkMode ? context.surfaceColor : Colors.grey[100],
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide.none,
@@ -385,12 +480,12 @@ class _ContactScreenState extends State<ContactScreen> {
                                 ),
                               ),
                             ),
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF2C2C2C),
+                            style: GoogleFonts.manrope(
+                              color: context.primaryText,
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please enter a subject';
+                                return AppLocalizations.of(context).text('contact.subject_required');
                               }
                               return null;
                             },
@@ -398,11 +493,11 @@ class _ContactScreenState extends State<ContactScreen> {
                           const SizedBox(height: 16),
                           // Message Field
                           Text(
-                            'Message',
-                            style: GoogleFonts.inter(
+                            AppLocalizations.of(context).text('contact.message'),
+                            style: GoogleFonts.manrope(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF2C2C2C),
+                              color: context.primaryText,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -410,12 +505,12 @@ class _ContactScreenState extends State<ContactScreen> {
                             controller: _messageController,
                             maxLines: 5,
                             decoration: InputDecoration(
-                              hintText: 'Tell us how we can help...',
-                              hintStyle: GoogleFonts.inter(
-                                color: Colors.grey[400],
+                              hintText: AppLocalizations.of(context).text('contact.message_hint'),
+                              hintStyle: GoogleFonts.manrope(
+                                color: context.secondaryText,
                               ),
                               filled: true,
-                              fillColor: Colors.grey[100],
+                              fillColor: context.isDarkMode ? context.surfaceColor : Colors.grey[100],
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide.none,
@@ -432,12 +527,12 @@ class _ContactScreenState extends State<ContactScreen> {
                                 ),
                               ),
                             ),
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF2C2C2C),
+                            style: GoogleFonts.manrope(
+                              color: context.primaryText,
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please enter a message';
+                                return AppLocalizations.of(context).text('contact.message_required');
                               }
                               return null;
                             },
@@ -482,8 +577,8 @@ class _ContactScreenState extends State<ContactScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    'Send Message',
-                                    style: GoogleFonts.inter(
+                                    AppLocalizations.of(context).text('contact.send'),
+                                    style: GoogleFonts.manrope(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w600,
                                       color: Colors.white,
@@ -507,10 +602,12 @@ class _ContactScreenState extends State<ContactScreen> {
               child: Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: context.isDarkMode
+                      ? const Color(0xFF7F1D1D).withValues(alpha: 0.6)
+                      : Colors.red.shade50,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.red.shade200,
+                    color: context.isDarkMode ? const Color(0xFFFB7185) : Colors.red.shade200,
                     width: 2,
                   ),
                 ),
@@ -528,19 +625,19 @@ class _ContactScreenState extends State<ContactScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Medical Emergency?',
-                            style: GoogleFonts.inter(
+                            AppLocalizations.of(context).text('contact.medical_emergency'),
+                            style: GoogleFonts.manrope(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.red.shade700,
+                              color: context.isDarkMode ? Colors.white : Colors.red.shade700,
                             ),
                           ),
                           const SizedBox(height: 8),
                           RichText(
                             text: TextSpan(
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.manrope(
                                 fontSize: 14,
-                                color: const Color(0xFF2C2C2C),
+                                color: context.isDarkMode ? Colors.white : context.primaryText,
                                 height: 1.5,
                               ),
                               children: [
@@ -550,20 +647,26 @@ class _ContactScreenState extends State<ContactScreen> {
                                 ),
                                 TextSpan(
                                   text: '108',
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.manrope(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.red.shade700,
+                                    color: context.isDarkMode ? Colors.white : Colors.red.shade700,
+                                    decoration: TextDecoration.underline,
                                   ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () => _launchPhoneDialer('108'),
                                 ),
                                 const TextSpan(text: ' or '),
                                 TextSpan(
                                   text: '112',
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.manrope(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.red.shade700,
+                                    color: context.isDarkMode ? Colors.white : Colors.red.shade700,
+                                    decoration: TextDecoration.underline,
                                   ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () => _launchPhoneDialer('112'),
                                 ),
                                 const TextSpan(
                                   text:
@@ -580,92 +683,8 @@ class _ContactScreenState extends State<ContactScreen> {
               ),
             ),
 
-            // Footer
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: padding, vertical: 32),
-              color: Colors.white,
-              child: Column(
-                children: [
-                  Text(
-                    "© 2024 HeatSense AI. Developed for Chennai's climate resilience.",
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const FeatureScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'Features',
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            color: const Color(0xFF2C2C2C),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '|',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          color: Colors.grey[400],
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const AboutScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'About',
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            color: const Color(0xFF2C2C2C),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '|',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          color: Colors.grey[400],
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          // Already on contact page, no navigation needed
-                        },
-                        child: Text(
-                          'Contact',
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFFFF5F26),
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -679,60 +698,82 @@ class _ContactScreenState extends State<ContactScreen> {
     required String value,
     required Color valueColor,
     bool isMultiline = false,
+    VoidCallback? onTap,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(
-            icon,
-            color: iconColor,
-            size: 28,
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey[600],
-                  letterSpacing: 1.2,
-                ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(height: 4),
-              isMultiline
-                  ? Text(
-                      value,
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: valueColor,
-                        height: 1.5,
-                      ),
-                    )
-                  : Text(
-                      value,
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: valueColor,
-                      ),
+              child: Icon(
+                icon,
+                color: iconColor,
+                size: 28,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: GoogleFonts.manrope(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: context.secondaryText,
+                    letterSpacing: 1.2,
                     ),
-            ],
-          ),
+                  ),
+                  const SizedBox(height: 4),
+                  isMultiline
+                      ? Text(
+                          value,
+                          style: GoogleFonts.manrope(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: valueColor,
+                            height: 1.5,
+                          ),
+                        )
+                      : Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                value,
+                                style: GoogleFonts.manrope(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: valueColor,
+                                ),
+                              ),
+                            ),
+                            if (onTap != null)
+                              Icon(
+                                icon == Icons.email_outlined
+                                    ? Icons.copy_outlined
+                                    : Icons.phone,
+                                size: 18,
+                                color: Constants.accentOrange,
+                              ),
+                          ],
+                        ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

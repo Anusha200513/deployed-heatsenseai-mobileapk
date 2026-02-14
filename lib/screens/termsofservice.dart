@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'advisory_screen.dart';
-import 'main_dashboard_screen.dart';
-import 'safety_screen.dart';
-import 'setting.dart';
+import '../config/constants.dart';
+import '../utils/utils.dart';
+import '../localization/app_localizations.dart';
 
 class TermsOfServiceScreen extends StatefulWidget {
   const TermsOfServiceScreen({super.key});
@@ -28,7 +27,7 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.primaryBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -38,30 +37,37 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
               children: [
                 const SizedBox(height: 20),
 
-                // Header
+                // Header with back button
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.description, color: _accent, size: 32),
-                    const SizedBox(width: 12),
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                        color: context.primaryText,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(width: 4),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Terms of Service',
-                          style: GoogleFonts.poppins(
+                          AppLocalizations.of(context).text('terms.title'),
+                          style: GoogleFonts.manrope(
                             fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: _primary,
+                            fontWeight: FontWeight.w800,
+                            color: context.primaryText,
                             height: 1.1,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Last updated: January 2024',
-                          style: GoogleFonts.poppins(
+                          AppLocalizations.of(context).text('terms.last_updated'),
+                          style: GoogleFonts.manrope(
                             fontSize: 12,
-                            color: _secondary,
+                            color: context.secondaryText,
                           ),
                         ),
                       ],
@@ -93,7 +99,7 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            'Important Medical Disclaimer',
+                            AppLocalizations.of(context).text('terms.disclaimer'),
                             style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -104,7 +110,7 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'HeatSense AI provides informational health advisories only and is NOT a substitute for professional medical advice. Always consult healthcare professionals for medical concerns. In emergencies, call 102 or 108 immediately.',
+                        AppLocalizations.of(context).text('terms.disclaimer_text'),
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: _warnText,
@@ -116,75 +122,75 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
                 ),
 
                 _buildSectionCard(
-                  'Acceptance of Terms',
-                  const [
-                    'By accessing and using HeatSense AI, you accept and agree to be bound by these Terms of Service.',
-                    'If you do not agree to these terms, please do not use the application.',
-                    'We reserve the right to modify these terms at any time, and your continued use constitutes acceptance of changes.',
+                  AppLocalizations.of(context).text('terms.section_1_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_1_1'),
+                    AppLocalizations.of(context).text('terms.section_1_2'),
+                    AppLocalizations.of(context).text('terms.section_1_3'),
                   ],
                 ),
                 _buildSectionCard(
-                  'Description of Service',
-                  const [
-                    'HeatSense AI provides AI-driven heatwave predictions and personalized health advisory alerts.',
-                    'The service is designed to help users make informed decisions about heat-related health risks.',
-                    'Our predictions and advisories are based on available data and AI models, but are not guaranteed to be 100% accurate.',
+                  AppLocalizations.of(context).text('terms.section_2_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_2_1'),
+                    AppLocalizations.of(context).text('terms.section_2_2'),
+                    AppLocalizations.of(context).text('terms.section_2_3'),
                   ],
                 ),
                 _buildSectionCard(
-                  'User Accounts',
-                  const [
-                    'You are responsible for maintaining the confidentiality of your account credentials.',
-                    'You agree to provide accurate, current, and complete information during registration.',
-                    'You are responsible for all activities that occur under your account.',
-                    'You must notify us immediately of any unauthorized use of your account.',
+                  AppLocalizations.of(context).text('terms.section_3_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_3_1'),
+                    AppLocalizations.of(context).text('terms.section_3_2'),
+                    AppLocalizations.of(context).text('terms.section_3_3'),
+                    AppLocalizations.of(context).text('terms.section_3_4'),
                   ],
                 ),
                 _buildSectionCard(
-                  'Medical Disclaimer',
-                  const [
-                    'HeatSense AI provides health information and risk assessments for informational purposes only.',
-                    'The service is NOT a substitute for professional medical advice, diagnosis, or treatment.',
-                    'Always seek the advice of qualified health providers with any questions regarding medical conditions.',
-                    'In case of medical emergencies, contact emergency services immediately (102 or 108).',
+                  AppLocalizations.of(context).text('terms.section_4_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_4_1'),
+                    AppLocalizations.of(context).text('terms.section_4_2'),
+                    AppLocalizations.of(context).text('terms.section_4_3'),
+                    AppLocalizations.of(context).text('terms.section_4_4'),
                   ],
                 ),
                 _buildSectionCard(
-                  'User Responsibilities',
-                  const [
-                    'You agree to use the service only for lawful purposes and in accordance with these Terms.',
-                    'You will not attempt to gain unauthorized access to the service or its systems.',
-                    'You will not use the service to transmit harmful code, viruses, or malicious software.',
+                  AppLocalizations.of(context).text('terms.section_5_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_5_1'),
+                    AppLocalizations.of(context).text('terms.section_5_2'),
+                    AppLocalizations.of(context).text('terms.section_5_3'),
                   ],
                 ),
                 _buildSectionCard(
-                  'Intellectual Property',
-                  const [
-                    'All content, features, and functionality of HeatSense AI are owned by us and protected by copyright, trademark, and other laws.',
-                    'You may not copy, modify, distribute, or create derivative works without our written permission.',
+                  AppLocalizations.of(context).text('terms.section_6_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_6_1'),
+                    AppLocalizations.of(context).text('terms.section_6_2'),
                   ],
                 ),
                 _buildSectionCard(
-                  'Limitation of Liability',
-                  const [
-                    "HeatSense AI is provided 'as is' without warranties of any kind, express or implied.",
-                    'We do not guarantee the accuracy, completeness, or usefulness of any information provided.',
-                    'We are not liable for any damages arising from your use or inability to use the service.',
+                  AppLocalizations.of(context).text('terms.section_7_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_7_1'),
+                    AppLocalizations.of(context).text('terms.section_7_2'),
+                    AppLocalizations.of(context).text('terms.section_7_3'),
                   ],
                 ),
                 _buildSectionCard(
-                  'Termination',
-                  const [
-                    'We may terminate or suspend your account at any time for violation of these Terms.',
-                    'You may delete your account at any time through Settings > Account > Delete Account.',
+                  AppLocalizations.of(context).text('terms.section_8_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_8_1'),
+                    AppLocalizations.of(context).text('terms.section_8_2'),
                   ],
                 ),
                 _buildSectionCard(
-                  'Contact Information',
-                  const [
-                    'For questions about these Terms of Service, please contact us:',
-                    'Email: legal@heatsense.ai',
-                    'Support: support@heatsense.ai',
+                  AppLocalizations.of(context).text('terms.section_9_title'),
+                  [
+                    AppLocalizations.of(context).text('terms.section_9_1'),
+                    AppLocalizations.of(context).text('terms.section_9_2'),
+                    AppLocalizations.of(context).text('terms.section_9_3'),
                   ],
                 ),
 
@@ -192,72 +198,6 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: (index) {
-            if (index == 0) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const MainDashboardScreen()),
-              );
-            } else if (index == 1) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const AdvisoryScreen()),
-              );
-            } else if (index == 2) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SafetyScreen()),
-              );
-            } else if (index == 3) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingScreen()),
-              );
-            }
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          selectedItemColor: _accent,
-          unselectedItemColor: _secondary,
-          selectedLabelStyle: GoogleFonts.poppins(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.lightbulb_outline),
-              label: 'Advisory',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shield_outlined),
-              label: 'Safety',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
         ),
       ),
     );
@@ -269,11 +209,11 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBackground,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: context.isDarkMode ? 0.3 : 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -287,7 +227,7 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
             style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: _primary,
+              color: context.primaryText,
             ),
           ),
           const SizedBox(height: 12),
@@ -312,7 +252,7 @@ class _TermsOfServiceScreenState extends State<TermsOfServiceScreen> {
                       p,
                       style: GoogleFonts.poppins(
                         fontSize: 12.5,
-                        color: _secondary,
+                        color: context.secondaryText,
                         height: 1.5,
                       ),
                     ),

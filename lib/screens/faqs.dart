@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'advisory_screen.dart';
-import 'main_dashboard_screen.dart';
-import 'safety_screen.dart';
-import 'setting.dart';
+import '../config/constants.dart';
+import '../utils/utils.dart';
+import '../localization/app_localizations.dart';
 
 class FAQsScreen extends StatefulWidget {
   const FAQsScreen({super.key});
@@ -21,63 +20,26 @@ class _FAQsScreenState extends State<FAQsScreen> {
   static const _secondary = Color(0xFF757575);
   static const _accent = Color(0xFFFF5F26);
 
-  static const _faqs = <({String q, String a})>[
-    (
-      q: 'What is HeatSense AI?',
-      a:
-          'HeatSense AI is an AI-driven system that provides early heatwave predictions and personalized health advisory alerts for at-risk populations in India. It helps individuals and communities stay safe during extreme heat events.',
-    ),
-    (
-      q: 'How does HeatSense AI predict heatwaves?',
-      a:
-          'HeatSense AI uses advanced machine learning algorithms to analyze real-time meteorological data from multiple trusted sources. The system processes temperature, humidity, wind patterns, and historical data to forecast upcoming heatwave events with high accuracy.',
-    ),
-    (
-      q: 'How do I receive alerts?',
-      a:
-          'You can enable push notifications in your Settings. The app will send you personalized alerts based on your location, health profile, and the current heat risk level. You can customize which types of alerts you receive in the Notifications settings.',
-    ),
-    (
-      q: 'What information do I need to provide?',
-      a:
-          'To get personalized risk assessments, you need to provide your age, gender, city, occupation type, and any relevant health conditions. This information helps our AI calculate your specific heat risk level and provide tailored recommendations.',
-    ),
-    (
-      q: 'How accurate are the risk assessments?',
-      a:
-          'Our risk assessments are based on scientific research and real-time weather data. However, they are advisory in nature and should not replace professional medical advice. Always consult healthcare professionals for serious health concerns.',
-    ),
-    (
-      q: 'Can I use HeatSense AI without location access?',
-      a:
-          'Yes, you can manually select your city in Settings. However, enabling location access provides more accurate, real-time weather updates and better risk calculations for your exact location.',
-    ),
-    (
-      q: 'Is my data secure?',
-      a:
-          'Yes, we take data privacy seriously. Your personal information is encrypted and stored securely. We only use your data to provide personalized heat risk assessments and never share it with third parties. See our Privacy Policy for more details.',
-    ),
-    (
-      q: 'How often is the weather data updated?',
-      a:
-          'Weather data is updated in real-time from trusted meteorological sources. Your dashboard refreshes automatically to show the latest conditions and risk assessments.',
-    ),
-    (
-      q: 'What should I do if I experience heat-related symptoms?',
-      a:
-          'If you experience symptoms like dizziness, nausea, rapid heartbeat, or confusion, seek medical help immediately. HeatSense AI provides emergency contact numbers in the Advisory section. In case of heatstroke, call emergency services (102 or 108) right away.',
-    ),
-    (
-      q: 'Can I change my profile information later?',
-      a:
-          'Yes, you can update your profile at any time by going to Settings > Account > Edit Profile. Keeping your information up-to-date ensures you receive the most accurate risk assessments.',
-    ),
-  ];
+  List<({String q, String a})> _getFAQs(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return [
+      (q: t.text('faqs.q1'), a: t.text('faqs.a1')),
+      (q: t.text('faqs.q2'), a: t.text('faqs.a2')),
+      (q: t.text('faqs.q3'), a: t.text('faqs.a3')),
+      (q: t.text('faqs.q4'), a: t.text('faqs.a4')),
+      (q: t.text('faqs.q5'), a: t.text('faqs.a5')),
+      (q: t.text('faqs.q6'), a: t.text('faqs.a6')),
+      (q: t.text('faqs.q7'), a: t.text('faqs.a7')),
+      (q: t.text('faqs.q8'), a: t.text('faqs.a8')),
+      (q: t.text('faqs.q9'), a: t.text('faqs.a9')),
+      (q: t.text('faqs.q10'), a: t.text('faqs.a10')),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: context.primaryBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -87,48 +49,45 @@ class _FAQsScreenState extends State<FAQsScreen> {
               children: [
                 const SizedBox(height: 20),
 
-                // Header
+                // Header with back button
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.help_outline,
-                      color: _accent,
-                      size: 28,
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                        color: context.primaryText,
+                      ),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 4),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Frequently Asked\nQuestions',
-                            style: GoogleFonts.poppins(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w900,
-                              color: _primary,
-                              height: 1.05,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Find answers to common questions about\nHeatSense AI',
-                            style: GoogleFonts.poppins(
-                              fontSize: 15,
-                              color: _secondary,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        AppLocalizations.of(context).text('faqs.title'),
+                        style: GoogleFonts.manrope(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: context.primaryText,
+                          height: 1.2,
+                        ),
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context).text('faqs.subtitle'),
+                  style: GoogleFonts.manrope(
+                    fontSize: 14,
+                    color: context.secondaryText,
+                    height: 1.4,
+                  ),
                 ),
 
                 const SizedBox(height: 24),
 
                 // FAQ list
-                ..._faqs.map(
+                ..._getFAQs(context).map(
                   (item) => Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: _FaqCard(
@@ -142,72 +101,6 @@ class _FAQsScreenState extends State<FAQsScreen> {
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: (index) {
-            if (index == 0) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const MainDashboardScreen()),
-              );
-            } else if (index == 1) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const AdvisoryScreen()),
-              );
-            } else if (index == 2) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SafetyScreen()),
-              );
-            } else if (index == 3) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingScreen()),
-              );
-            }
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          selectedItemColor: _accent,
-          unselectedItemColor: _secondary,
-          selectedLabelStyle: GoogleFonts.poppins(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.lightbulb_outline),
-              label: 'Advisory',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shield_outlined),
-              label: 'Safety',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
         ),
       ),
     );
@@ -232,7 +125,7 @@ class _FaqCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBackground,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -262,7 +155,7 @@ class _FaqCard extends StatelessWidget {
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: _primary,
+              color: context.primaryText,
             ),
           ),
           children: [
@@ -270,7 +163,7 @@ class _FaqCard extends StatelessWidget {
               answer,
               style: GoogleFonts.poppins(
                 fontSize: 14,
-                color: _secondary,
+                color: context.secondaryText,
                 height: 1.5,
               ),
             ),

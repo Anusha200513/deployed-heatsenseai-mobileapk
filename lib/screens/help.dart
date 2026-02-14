@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'main_dashboard_screen.dart';
-import 'advisory_screen.dart';
-import 'safety_screen.dart';
-import 'setting.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../config/constants.dart';
+import '../utils/utils.dart';
+import '../localization/app_localizations.dart';
 import 'tutorial.dart';
 import 'privatepolicy.dart';
 import 'termsofservice.dart';
 import 'faqs.dart';
-import 'signup_page.dart';
+import 'display_screen_1.dart';
 import '../widgets/common_widgets.dart';
 
 class HelpScreen extends StatefulWidget {
@@ -19,7 +21,6 @@ class HelpScreen extends StatefulWidget {
 }
 
 class _HelpScreenState extends State<HelpScreen> {
-  int _selectedIndex = 3;
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _messageController = TextEditingController();
@@ -32,85 +33,149 @@ class _HelpScreenState extends State<HelpScreen> {
     super.dispose();
   }
 
+  Future<void> _handleSendSupportEmail() async {
+    final String recipientEmail = 'anushagupta758@gmail.com';
+    final String name = _nameController.text.trim();
+    final String userEmail = _emailController.text.trim();
+    final String message = _messageController.text.trim();
+
+    if (name.isEmpty || userEmail.isEmpty || message.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).text('help.fill_fields')),
+          backgroundColor: Constants.accentOrange,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    final String emailBody = 'From: $name\nEmail: $userEmail\n\n$message';
+    final String subjectText = AppLocalizations.of(context).text('help.email_subject');
+
+    final Uri emailUri = Uri(
+      scheme: 'mailto',
+      path: recipientEmail,
+      query:
+          'subject=${Uri.encodeComponent(subjectText)}&body=${Uri.encodeComponent(emailBody)}',
+    );
+
+    try {
+      final bool launched = await launchUrl(
+        emailUri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (launched) {
+        if (mounted) {
+          _nameController.clear();
+          _emailController.clear();
+          _messageController.clear();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).text('contact.opening_email')),
+              backgroundColor: Constants.accentOrange,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      } else {
+        final String fullMessage =
+            'To: $recipientEmail\nSubject: $subjectText\n\n$emailBody';
+        await Clipboard.setData(ClipboardData(text: fullMessage));
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).text('contact.email_not_available', params: {'email': recipientEmail}),
+              ),
+              backgroundColor: Colors.orange,
+              duration: const Duration(seconds: 5),
+              action: SnackBarAction(
+                label: AppLocalizations.of(context).text('contact.copy_email'),
+                textColor: Colors.white,
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: recipientEmail));
+                },
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      final String fullMessage =
+          'To: $recipientEmail\nSubject: $subjectText\n\n$emailBody';
+      await Clipboard.setData(ClipboardData(text: fullMessage));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).text('contact.could_not_open', params: {'email': recipientEmail}),
+            ),
+            backgroundColor: Colors.orange,
+            duration: const Duration(seconds: 5),
+            action: SnackBarAction(
+              label: AppLocalizations.of(context).text('contact.copy_email'),
+              textColor: Colors.white,
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: recipientEmail));
+              },
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF9F5),
+      backgroundColor: context.primaryBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 20),
 
-                // Custom App Bar Row
+                // Header with back button
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Left: Logo and Title
-                    Row(
-                      children: [
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF5F26),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.wb_sunny,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'HeatSense AI',
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFFFF5F26),
-                          ),
-                        ),
-                      ],
-                    ),
-                    // Right: Notification Icon (standard)
-                    Container(
-                      padding: const EdgeInsets.all(8.0),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF2F2F2),
-                        shape: BoxShape.circle,
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
+                        color: context.primaryText,
                       ),
-                      child: const Icon(
-                        Icons.notifications_outlined,
-                        color: Color(0xFF757575),
-                        size: 24,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      AppLocalizations.of(context).text('help.title'),
+                      style: GoogleFonts.manrope(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: context.primaryText,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 8),
 
                 // Header Section
                 Text(
-                  'Help & Support',
-                  style: GoogleFonts.poppins(
-                    fontSize: 36,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF1A2342),
+                  AppLocalizations.of(context).text('help.subtitle'),
+                  style: GoogleFonts.manrope(
+                    fontSize: 14,
+                    color: context.secondaryText,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Personalize your heat safety experience',
-                  style: GoogleFonts.poppins(
-                    fontSize: 16,
-                    color: const Color(0xFF757575),
-                  ),
-                ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 24),
 
                 // Quick Links Card
                 Container(
@@ -120,11 +185,11 @@ class _HelpScreenState extends State<HelpScreen> {
                     vertical: 24,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.cardBackground,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withOpacity(context.isDarkMode ? 0.3 : 0.05),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -145,7 +210,7 @@ class _HelpScreenState extends State<HelpScreen> {
                         },
                         child: _buildQuickLinkItem(
                           icon: Icons.help,
-                          title: 'FAQs',
+                          title: AppLocalizations.of(context).text('help.faqs'),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -162,7 +227,7 @@ class _HelpScreenState extends State<HelpScreen> {
                         },
                         child: _buildQuickLinkItem(
                           icon: Icons.menu_book,
-                          title: 'Tutorial',
+                          title: AppLocalizations.of(context).text('help.tutorial'),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -179,7 +244,7 @@ class _HelpScreenState extends State<HelpScreen> {
                         },
                         child: _buildQuickLinkItem(
                           icon: Icons.verified_user,
-                          title: 'Privacy Policy',
+                          title: AppLocalizations.of(context).text('help.privacy_policy'),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -196,7 +261,7 @@ class _HelpScreenState extends State<HelpScreen> {
                         },
                         child: _buildQuickLinkItem(
                           icon: Icons.description,
-                          title: 'Terms of Service',
+                          title: AppLocalizations.of(context).text('help.terms_of_service'),
                         ),
                       ),
                     ],
@@ -209,11 +274,11 @@ class _HelpScreenState extends State<HelpScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.cardBackground,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withOpacity(context.isDarkMode ? 0.3 : 0.05),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -223,11 +288,11 @@ class _HelpScreenState extends State<HelpScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Contact Us',
-                        style: GoogleFonts.poppins(
+                        AppLocalizations.of(context).text('help.contact_us'),
+                        style: GoogleFonts.manrope(
                           fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1A2342),
+                          fontWeight: FontWeight.w700,
+                          color: context.primaryText,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -235,12 +300,12 @@ class _HelpScreenState extends State<HelpScreen> {
                       TextFormField(
                         controller: _nameController,
                         decoration: InputDecoration(
-                          hintText: 'Your name',
-                          hintStyle: GoogleFonts.poppins(
-                            color: const Color(0xFF757575),
+                          hintText: AppLocalizations.of(context).text('help.name_hint'),
+                          hintStyle: GoogleFonts.manrope(
+                            color: context.secondaryText,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFFFF5F0),
+                          fillColor: context.isDarkMode ? context.surfaceColor : Constants.primaryBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -250,8 +315,8 @@ class _HelpScreenState extends State<HelpScreen> {
                             vertical: 16,
                           ),
                         ),
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF1A2342),
+                        style: GoogleFonts.manrope(
+                          color: context.primaryText,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -260,12 +325,12 @@ class _HelpScreenState extends State<HelpScreen> {
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         decoration: InputDecoration(
-                          hintText: 'Email',
-                          hintStyle: GoogleFonts.poppins(
-                            color: const Color(0xFF757575),
+                          hintText: AppLocalizations.of(context).text('help.email_hint'),
+                          hintStyle: GoogleFonts.manrope(
+                            color: context.secondaryText,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFFFF5F0),
+                          fillColor: context.isDarkMode ? context.surfaceColor : Constants.primaryBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -275,8 +340,8 @@ class _HelpScreenState extends State<HelpScreen> {
                             vertical: 16,
                           ),
                         ),
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF1A2342),
+                        style: GoogleFonts.manrope(
+                          color: context.primaryText,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -285,12 +350,12 @@ class _HelpScreenState extends State<HelpScreen> {
                         controller: _messageController,
                         maxLines: 4,
                         decoration: InputDecoration(
-                          hintText: 'Message',
-                          hintStyle: GoogleFonts.poppins(
-                            color: const Color(0xFF757575),
+                          hintText: AppLocalizations.of(context).text('help.message_hint'),
+                          hintStyle: GoogleFonts.manrope(
+                            color: context.secondaryText,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFFFF5F0),
+                          fillColor: context.isDarkMode ? context.surfaceColor : Constants.primaryBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -300,29 +365,31 @@ class _HelpScreenState extends State<HelpScreen> {
                             vertical: 16,
                           ),
                         ),
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF1A2342),
+                        style: GoogleFonts.manrope(
+                          color: context.primaryText,
                         ),
                       ),
                       const SizedBox(height: 20),
                       // Send Button
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 32,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF5F26),
-                            borderRadius: BorderRadius.circular(12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _handleSendSupportEmail,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: context.accentOrange,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
                           child: Text(
-                            'Send',
-                            style: GoogleFonts.poppins(
+                            AppLocalizations.of(context).text('help.send_message'),
+                            style: GoogleFonts.manrope(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: context.cardBackground,
                             ),
                           ),
                         ),
@@ -338,20 +405,9 @@ class _HelpScreenState extends State<HelpScreen> {
                     // Optional: add auth sign-out logic here
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const SignUpPage()),
-                      (route) => false,
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Delete Account
-                DeleteAccountButton(
-                  onTap: () {
-                    // Optional: add backend/account deletion logic here
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (context) => const SignUpPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const DisplayScreen1(initialIndex: 0), // Sign In form
+                      ),
                       (route) => false,
                     );
                   },
@@ -361,11 +417,11 @@ class _HelpScreenState extends State<HelpScreen> {
                 // Version Footer
                 Center(
                   child: Text(
-                    'VERSION 2.4.0 • MADE WITH CARE',
-                    style: GoogleFonts.poppins(
+                    AppLocalizations.of(context).text('settings.version_footer'),
+                    style: GoogleFonts.manrope(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF757575),
+                      color: context.secondaryText,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -374,74 +430,6 @@ class _HelpScreenState extends State<HelpScreen> {
               ],
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: (index) {
-            if (index == 0) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const MainDashboardScreen()),
-              );
-            } else if (index == 1) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const AdvisoryScreen()),
-              );
-            } else if (index == 2) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SafetyScreen()),
-              );
-            } else if (index == 3) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingScreen()),
-              );
-            }
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          selectedItemColor: const Color(0xFFFF5F26),
-          unselectedItemColor: const Color(0xFF757575),
-          selectedLabelStyle: GoogleFonts.poppins(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: GoogleFonts.poppins(
-            fontSize: 12,
-          ),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.lightbulb_outline),
-              label: 'Advisory',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shield_outlined),
-              label: 'Safety',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
         ),
       ),
     );
@@ -457,30 +445,25 @@ class _HelpScreenState extends State<HelpScreen> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: Colors.grey[200],
-            shape: BoxShape.circle,
+            color: context.isDarkMode ? context.surfaceColor : Constants.primaryBackground,
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
             icon,
-            color: const Color(0xFF1A2342),
-            size: 20,
+            color: context.accentOrange,
+            size: 22,
           ),
         ),
         const SizedBox(width: 16),
         Expanded(
           child: Text(
             title,
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.manrope(
               fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF1A2342),
+              fontWeight: FontWeight.w600,
+              color: context.primaryText,
             ),
           ),
-        ),
-        const Icon(
-          Icons.chevron_right,
-          color: Color(0xFF757575),
-          size: 20,
         ),
       ],
     );

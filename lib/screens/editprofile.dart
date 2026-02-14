@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../utils/utils.dart';
 import 'main_dashboard_screen.dart';
 import 'advisory_screen.dart';
 import 'safety_screen.dart';
@@ -97,7 +98,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF9F5),
+      backgroundColor: context.primaryBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -275,7 +276,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   DropdownButtonFormField<String>(
                                     value: _selectedGender,
                                     isExpanded: true,
-                                    dropdownColor: Colors.white,
+                                    dropdownColor: context.cardBackground,
                                     borderRadius: BorderRadius.circular(12),
                                     elevation: 4,
                                     style: GoogleFonts.inter(
@@ -703,7 +704,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       ? Colors.red.shade50
                                       : isSelected
                                           ? Colors.orange.shade50
-                                          : Colors.white,
+                                          : context.cardBackground,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isSelected && isNone
@@ -818,13 +819,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   style: GoogleFonts.inter(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: context.cardBackground,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 const Icon(
                                   Icons.arrow_forward,
-                                  color: Colors.white,
+                                  color: context.cardBackground,
                                   size: 20,
                                 ),
                               ],
@@ -878,7 +879,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             }
           },
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
+          backgroundColor: context.cardBackground,
           elevation: 0,
           selectedItemColor: const Color(0xFFFF5F26),
           unselectedItemColor: const Color(0xFF757575),
